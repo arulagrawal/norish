@@ -229,6 +229,7 @@ const stored: FullRecipeDTO = {
   originRegion: null,
   provenanceNote: null,
   dishColor: null,
+  youtubeVideoId: null,
   cuisines: [],
   createdAt: at,
   updatedAt: at,

@@ -132,6 +132,7 @@ function createOptimisticFullRecipe(input: FullRecipeInsertDTO): FullRecipeDTO |
     description: input.description ?? null,
     notes: input.notes ?? null,
     url: input.url ?? null,
+    youtubeVideoId: input.youtubeVideoId ?? null,
     servings: input.servings ?? 1,
     prepMinutes: input.prepMinutes ?? null,
     cookMinutes: input.cookMinutes ?? null,
