@@ -106,3 +106,7 @@ apps/web/__tests__/e2e/.runtime/
 # Vitest reports and coverage
 .vitest/
 coverage/
+
+# Nix / direnv
+.direnv/
+result
