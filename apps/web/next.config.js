@@ -112,7 +112,8 @@ export default withSerwist(
               // through it, so an origin the page loads from must be allowed
               // here too: YouTube's stills for a recipe's video (ADR-0041).
               key: "Content-Security-Policy",
-              value: "default-src 'self'; script-src 'self'; connect-src 'self' https://i.ytimg.com",
+              value:
+                "default-src 'self'; script-src 'self'; connect-src 'self' https://i.ytimg.com",
             },
           ],
         },

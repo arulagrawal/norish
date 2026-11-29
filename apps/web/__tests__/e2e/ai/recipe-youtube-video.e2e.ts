@@ -55,12 +55,16 @@ test.beforeEach(async ({ page: fixturePage }) => {
   page = fixturePage;
   // On the context, not the page: the service worker fetches the still, and a
   // page route never sees a request the worker makes.
-  await page.context().route("https://i.ytimg.com/**", (route) =>
-    route.fulfill({ status: 200, contentType: "image/png", body: STILL })
-  );
-  await page.context().route("https://www.youtube-nocookie.com/**", (route) =>
-    route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" })
-  );
+  await page
+    .context()
+    .route("https://i.ytimg.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "image/png", body: STILL })
+    );
+  await page
+    .context()
+    .route("https://www.youtube-nocookie.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<p>player</p>" })
+    );
 });
 
 /** A recipe page renders its phone and desktop layouts both; only one is visible. */
@@ -109,7 +113,11 @@ test("a saved link leads the hero as a still, and no player loads until play", a
   // The still has to arrive, not just its button: the service worker answers
   // the request, so its own CSP has to let it reach YouTube.
   await expect
-    .poll(() => poster().locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .poll(() =>
+      poster()
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.naturalWidth)
+    )
     .toBeGreaterThan(0);
   await expect(page.locator("iframe")).toHaveCount(0);
   expect(playerRequests).toEqual([]);
