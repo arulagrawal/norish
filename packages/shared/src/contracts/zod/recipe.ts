@@ -5,6 +5,7 @@ import { measurementSystemEnum, recipes } from "@norish/db-schema/schema";
 
 import { cleanCategoryName } from "../../lib/categories";
 import { primaryRecipeImage } from "../../lib/recipe-media";
+import { YOUTUBE_VIDEO_ID_RE } from "../../lib/youtube";
 import { ExtraNutrientsSchema } from "../nutrients";
 import { CuisineSummarySchema } from "./cuisine";
 import { RecipeImagesArraySchema, RecipeImageSchema } from "./recipe-images";
@@ -23,6 +24,10 @@ export const recipeCategorySchema = z.string().overwrite(cleanCategoryName).min(
 // The stored nutrients beyond the four, by the catalogue's keys rather than as any JSON.
 const nutritionExtras = ExtraNutrientsSchema.nullish();
 
+// A recipe's YouTube video, as its bare id (ADR-0041). The editors turn a
+// pasted link into the id before sending; null clears it.
+const youtubeVideoId = z.string().regex(YOUTUBE_VIDEO_ID_RE).nullish();
+
 export const RecipeSelectBaseSchema = createSelectSchema(recipes).extend({
   userId: z.string().nullable(),
   nutritionExtras,
@@ -34,8 +39,11 @@ export const RecipeInsertBaseSchema = createInsertSchema(recipes)
     createdAt: true,
     userId: true, // set from session server-side
   })
-  .extend({ nutritionExtras });
-export const RecipeUpdateBaseSchema = createUpdateSchema(recipes).extend({ nutritionExtras });
+  .extend({ nutritionExtras, youtubeVideoId });
+export const RecipeUpdateBaseSchema = createUpdateSchema(recipes).extend({
+  nutritionExtras,
+  youtubeVideoId,
+});
 
 export const AuthorSchema = z
   .object({
@@ -62,6 +70,8 @@ export const RecipeDashboardSchema = RecipeSelectBaseSchema.omit({
   // The Dish Colour tints recipe pages only (ADR-0023); the library never
   // tints, so the dashboard has no use for it.
   dishColor: true,
+  // The YouTube video plays in the recipe hero only; a library card shows the photo.
+  youtubeVideoId: true,
 }).extend({
   // The resolved primary image: the first gallery image.
   image: z.string().nullable(),

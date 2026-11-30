@@ -508,6 +508,12 @@
                         "null"
                       ]
                     },
+                    "youtubeVideoId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "createdAt": {
                       "type": "string"
                     },
@@ -961,6 +967,7 @@
                     "originRegion",
                     "provenanceNote",
                     "dishColor",
+                    "youtubeVideoId",
                     "createdAt",
                     "updatedAt",
                     "version",
@@ -1225,6 +1232,17 @@
                         "type": [
                           "string",
                           "null"
+                        ]
+                      },
+                      "youtubeVideoId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{11}$"
+                          },
+                          {
+                            "type": "null"
+                          }
                         ]
                       },
                       "createdAt": {
@@ -1688,6 +1706,12 @@
                                 "null"
                               ]
                             },
+                            "youtubeVideoId": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
                             "createdAt": {
                               "type": "string"
                             },
@@ -2141,6 +2165,7 @@
                             "originRegion",
                             "provenanceNote",
                             "dishColor",
+                            "youtubeVideoId",
                             "createdAt",
                             "updatedAt",
                             "version",
@@ -3042,6 +3067,17 @@
                     "type": [
                       "string",
                       "null"
+                    ]
+                  },
+                  "youtubeVideoId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{11}$"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "version": {

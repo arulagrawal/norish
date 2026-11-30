@@ -10,6 +10,10 @@ Thank you for your interest in contributing to Norish! This guide will help you 
 - **Docker** (for PostgreSQL, Valkey, and Obscura)
 - **Git**
 
+### Using Nix
+
+The repo's `flake.nix` provides everything above except Docker, plus ffmpeg and the Postgres and Valkey clients. Run `nix develop`, or, with [direnv](https://direnv.net), `direnv allow` to load it whenever you enter the repo. The Docker daemon, Xcode and the Android SDK still come from the host.
+
 ## Getting Started
 
 ### 1. Clone the Repository
