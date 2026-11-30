@@ -6,20 +6,26 @@ from urllib.parse import urlsplit
 from aiohttp import web
 from camoufox.async_api import AsyncCamoufox
 from playwright.async_api import Error as BrowserError
+from socks_proxy import LOOPBACK, PORT, start_proxy
 
 
 async def browser_lifecycle(app):
-    # Firefox uses the local egress proxy for HTTP and HTTPS, including redirects.
-    async with AsyncCamoufox(
-        headless=True,
-        proxy={"server": "http://127.0.0.1:3128"},
-        firefox_user_prefs={
-            "network.proxy.allow_hijacking_localhost": True,
-            "media.peerconnection.enabled": False,
-        },
-    ) as browser:
-        app[BROWSER] = browser
-        yield
+    close_proxy = await start_proxy()
+    try:
+        # Firefox sends DNS resolution and connections through the proxy.
+        async with AsyncCamoufox(
+            headless=True,
+            proxy={"server": f"socks5://{LOOPBACK}:{PORT}"},
+            firefox_user_prefs={
+                "network.proxy.allow_hijacking_localhost": True,
+                "network.proxy.socks_remote_dns": True,
+                "media.peerconnection.enabled": False,
+            },
+        ) as browser:
+            app[BROWSER] = browser
+            yield
+    finally:
+        await close_proxy()
 
 
 BROWSER = web.AppKey("browser")

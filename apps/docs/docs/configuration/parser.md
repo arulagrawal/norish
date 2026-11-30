@@ -54,6 +54,13 @@ use a hosted Chromium CDP endpoint. Norish omits query-string tokens from logs.
 2. In **Settings → Admin → Page renderers**, turn on **Camoufox**.
 3. Use `http://camoufox:8191/v1` as the endpoint. Select **Test**, then **Save**.
 
+To build the image from a checkout, run the following from the repository root
+before starting the Compose service.
+
+```sh
+docker build -t norishapp/camoufox:158.0.1-beta.41-norish.1 docker/camoufox
+```
+
 Norish uses Camoufox when its earlier renderers cannot read a page, including
 during grocery store lookups and URL recipe imports.
 
