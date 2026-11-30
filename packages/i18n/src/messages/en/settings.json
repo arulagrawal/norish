@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Page renderers",
-      "description": "Browsers that read pages a plain fetch cannot. Obscura is tried first, then the Chromium browser, then the solver.",
+      "description": "Browsers that load pages when the direct request fails.",
       "obscura": "Obscura",
       "obscuraDescription": "The headless browser that ships with Norish.",
       "obscuraEndpoint": "Obscura endpoint",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium browser",
       "chromiumDescription": "Any Chromium with a CDP endpoint.",
       "chromiumEndpoint": "Chromium endpoint",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "A Firefox-based browser for public web pages.",
+      "camoufoxEndpoint": "Camoufox endpoint",
       "solver": "FlareSolverr or Byparr",
       "solverDescription": "Tried when the browsers fail. It never receives site authentication tokens.",
       "solverEndpoint": "Solver endpoint",

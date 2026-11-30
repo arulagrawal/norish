@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Siderenderere",
-      "description": "Nettlesere som leser sider en vanlig henting ikke kan lese. Først Obscura, deretter Chromium-nettleseren og til slutt løseren.",
+      "description": "Nettlesere som laster sider når den direkte forespørselen mislykkes.",
       "obscura": "Obscura",
       "obscuraDescription": "Den hodeløse nettleseren som følger med Norish.",
       "obscuraEndpoint": "Obscura-endepunkt",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium-nettleser",
       "chromiumDescription": "Enhver Chromium med et CDP-endepunkt.",
       "chromiumEndpoint": "Chromium-endepunkt",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "En Firefox-basert nettleser for offentlige nettsider.",
+      "camoufoxEndpoint": "Camoufox-endepunkt",
       "solver": "FlareSolverr eller Byparr",
       "solverDescription": "Prøves når nettleserne feiler. Den får aldri autentiseringstokener for nettsteder.",
       "solverEndpoint": "Løser-endepunkt",

@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Sivujen renderöijät",
-      "description": "Selaimet, jotka lukevat sivuja, joita tavallinen haku ei pysty lukemaan. Ensin Obscura, sitten Chromium-selain ja lopuksi ratkaisija.",
+      "description": "Selaimet lataavat sivuja, kun suora pyyntö epäonnistuu.",
       "obscura": "Obscura",
       "obscuraDescription": "Norishin mukana tuleva headless-selain.",
       "obscuraEndpoint": "Obscuran päätepiste",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium-selain",
       "chromiumDescription": "Mikä tahansa Chromium, jolla on CDP-päätepiste.",
       "chromiumEndpoint": "Chromiumin päätepiste",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Firefox-pohjainen selain julkisille verkkosivuille.",
+      "camoufoxEndpoint": "Camoufoxin päätepiste",
       "solver": "FlareSolverr tai Byparr",
       "solverDescription": "Kokeillaan, kun selaimet epäonnistuvat. Se ei koskaan saa sivustojen todennustunnuksia.",
       "solverEndpoint": "Ratkaisijan päätepiste",

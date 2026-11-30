@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "عارضات الصفحات",
-      "description": "متصفحات تقرأ الصفحات التي لا يقرؤها الجلب العادي. يُجرَّب Obscura أولًا، ثم متصفح Chromium، ثم أداة تجاوز الحماية.",
+      "description": "متصفحات تعرض الصفحات عند تعذّر الطلب المباشر.",
       "obscura": "Obscura",
       "obscuraDescription": "المتصفح بلا واجهة الذي يأتي مع Norish.",
       "obscuraEndpoint": "نقطة وصول Obscura",
@@ -1064,6 +1064,9 @@
       "chromium": "متصفح Chromium",
       "chromiumDescription": "أي Chromium له نقطة وصول CDP.",
       "chromiumEndpoint": "نقطة وصول Chromium",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "متصفح يعتمد على Firefox لعرض صفحات الويب العامة.",
+      "camoufoxEndpoint": "عنوان Camoufox",
       "solver": "FlareSolverr أو Byparr",
       "solverDescription": "يُجرَّب عندما تفشل المتصفحات. لا يتلقى أبدًا رموز المصادقة للمواقع.",
       "solverEndpoint": "نقطة وصول أداة تجاوز الحماية",

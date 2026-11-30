@@ -577,6 +577,16 @@ export const PageRenderersConfigSchema = z.object({
       path: ["endpoint"],
     })
     .default({ enabled: false, endpoint: "" }),
+  camoufox: z
+    .object({
+      enabled: z.boolean(),
+      endpoint: z.url({ protocol: /^https?$/ }).optional(),
+    })
+    .refine((camoufox) => !camoufox.enabled || camoufox.endpoint !== undefined, {
+      message: "Endpoint is required",
+      path: ["endpoint"],
+    })
+    .optional(),
   solver: z
     .object({
       enabled: z.boolean(),

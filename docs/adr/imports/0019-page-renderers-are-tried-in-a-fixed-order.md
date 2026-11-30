@@ -2,6 +2,15 @@
 
 URL imports, Store Visits and the Instagram caption fallback all read some pages that a plain fetch cannot, so they hand those pages to a Page Renderer. Until 0.26 the only Page Renderer was Obscura. That stopped being enough: Cloudflare challenges Obscura on sites it serves to an honest plain request (#641), Akamai shows Obscura its block page on Allerhande, and operators already run FlareSolverr or Byparr for other services. **An administrator now switches on Obscura, a Chromium browser (any Chromium with a CDP endpoint) and a FlareSolverr-compatible solver separately, in one admin setting seeded from env on first boot. Every caller fetches plainly first, then tries Obscura, then the Chromium browser, then the solver, in that fixed order, and moves on only when a renderer comes back with no HTML or with a bot check.** Site Auth Tokens go to Obscura and the Chromium browser, which keep them to their site. The solver never gets them: when the chain reaches it, the request goes without them, and the log says the tokens were withheld.
 
+## Camoufox
+
+Camoufox joins the chain after Chromium and before the FlareSolverr-compatible
+solver. Norish uses the same HTTP request shape as the solver and reads Camoufox's
+actual navigation status. The optional Compose service owns Firefox and its
+Playwright driver, so Norish can update its Chromium Playwright client
+independently. Camoufox receives no Site Auth Tokens. The bundled service sends
+browser traffic through a local proxy that refuses private destinations.
+
 ## Considered Options
 
 - **One engine only.** This was the previous decision. It cannot get past a site whose bot check reads Obscura, and an administrator who already runs a solver has no way to use it.

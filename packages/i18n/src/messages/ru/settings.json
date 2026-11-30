@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Рендереры страниц",
-      "description": "Браузеры, которые читают страницы, недоступные обычному запросу. Сначала Obscura, затем браузер Chromium, затем решатель.",
+      "description": "Браузеры, которые загружают страницы при сбое прямого запроса.",
       "obscura": "Obscura",
       "obscuraDescription": "Headless-браузер, поставляемый с Norish.",
       "obscuraEndpoint": "Адрес Obscura",
@@ -1064,6 +1064,9 @@
       "chromium": "Браузер Chromium",
       "chromiumDescription": "Любой Chromium с CDP-адресом.",
       "chromiumEndpoint": "Адрес Chromium",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Браузер на базе Firefox для общедоступных веб-страниц.",
+      "camoufoxEndpoint": "Адрес Camoufox",
       "solver": "FlareSolverr или Byparr",
       "solverDescription": "Используется, если браузеры не справились. Никогда не получает токены аутентификации сайтов.",
       "solverEndpoint": "Адрес решателя",
