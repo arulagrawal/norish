@@ -107,6 +107,13 @@ services:
   #   restart: unless-stopped
   #   shm_size: 1gb # Docker's default 64 MB crashes it
 
+  # Optional Camoufox renderer. Enable it under Settings > Admin > Page renderers
+  # with http://camoufox:8191/v1. Keep the endpoint on the Compose network.
+  # camoufox:
+  #   image: norishapp/camoufox:158.0.1-beta.41-norish.1
+  #   restart: unless-stopped
+  #   init: true
+
   # A solver for pages that challenge Obscura. Run one of the two, with no
   # host port: its /v1 endpoint takes no password.
   # flaresolverr:

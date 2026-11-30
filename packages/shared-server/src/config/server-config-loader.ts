@@ -206,6 +206,10 @@ export function buildPageRenderersConfigFromEnv(): PageRenderersConfig {
       cdpToken: SERVER_CONFIG.OBSCURA_CDP_TOKEN || undefined,
     },
     chromium: { enabled: chromiumEndpoint !== "", endpoint: chromiumEndpoint },
+    camoufox: {
+      enabled: SERVER_CONFIG.CAMOUFOX_ENDPOINT !== undefined,
+      endpoint: SERVER_CONFIG.CAMOUFOX_ENDPOINT,
+    },
     solver: {
       enabled: SERVER_CONFIG.PAGE_SOLVER_ENABLED && solverEndpoint !== undefined,
       endpoint: solverEndpoint,

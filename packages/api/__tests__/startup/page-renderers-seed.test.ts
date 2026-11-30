@@ -75,6 +75,7 @@ describe("seeding the Page Renderers setting", () => {
     await expect(boot()).resolves.toEqual({
       obscura: { enabled: true, endpoint: "ws://obscura:9222" },
       chromium: { enabled: false, endpoint: "" },
+      camoufox: { enabled: false },
       solver: { enabled: false },
       allowPrivateAddresses: false,
       navigationTimeoutMs: 45000,
@@ -102,6 +103,7 @@ describe("seeding the Page Renderers setting", () => {
     await expect(boot()).resolves.toEqual({
       obscura: { enabled: false, endpoint: "" },
       chromium: { enabled: false, endpoint: "" },
+      camoufox: { enabled: false },
       solver: { enabled: true, endpoint: "http://flaresolverr:8191/v1" },
       allowPrivateAddresses: true,
       navigationTimeoutMs: 60000,
@@ -117,12 +119,21 @@ describe("seeding the Page Renderers setting", () => {
     });
   });
 
+  it("seeds Camoufox when its endpoint is set", async () => {
+    mockServerConfig.CAMOUFOX_ENDPOINT = "http://camoufox:8191/v1";
+
+    await expect(boot()).resolves.toMatchObject({
+      camoufox: { enabled: true, endpoint: "http://camoufox:8191/v1" },
+    });
+  });
+
   it("leaves the row alone once it exists, whatever env says", async () => {
     await boot();
     const seeded = mockStore.get(ServerConfigKeys.PAGE_RENDERERS);
 
     mockServerConfig.OBSCURA_ENDPOINT = "ws://elsewhere:9222";
     mockServerConfig.CHROMIUM_BROWSER_ENDPOINT = "http://chromium:9222";
+    mockServerConfig.CAMOUFOX_ENDPOINT = "http://camoufox:8191/v1";
     mockServerConfig.PAGE_SOLVER_ENABLED = true;
     mockServerConfig.PAGE_SOLVER_ENDPOINT = "http://byparr:8191/v1";
 

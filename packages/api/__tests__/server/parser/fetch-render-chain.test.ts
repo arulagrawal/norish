@@ -456,3 +456,43 @@ describe("renderPage – Site Auth Tokens", () => {
     );
   });
 });
+
+describe("renderPage – Camoufox", () => {
+  const endpoint = "http://camoufox:8191/v1";
+
+  beforeEach(() => {
+    renderers.obscura.enabled = false;
+    renderers.camoufox = { enabled: true, endpoint };
+  });
+
+  it("uses Camoufox before the solver and sends only the URL and timeout", async () => {
+    const { sent } = solverAnswers(solved(REAL_PAGE));
+
+    await expect(renderPage("https://example.com/r", TOKENS)).resolves.toEqual({
+      html: REAL_PAGE,
+      status: 200,
+    });
+    expect(answeredBy()).toEqual(["camoufox"]);
+    expect(sent()).toEqual([
+      {
+        url: endpoint,
+        method: "POST",
+        body: { cmd: "request.get", url: "https://example.com/r", maxTimeout: 30_000 },
+      },
+    ]);
+  });
+
+  it("tries the solver when Camoufox returns a refusal", async () => {
+    const solver = vi.fn(async (url: string) =>
+      url === endpoint
+        ? Response.json({ status: "ok", solution: { status: 403, response: REAL_PAGE } })
+        : solved(SOLVED_PAGE)()
+    );
+
+    vi.stubGlobal("fetch", solver);
+
+    await expect(renderPage("https://example.com/r")).resolves.toMatchObject({ html: SOLVED_PAGE });
+    expect(answeredBy()).toEqual(["solver"]);
+    expect(solver.mock.calls.map(([url]) => url)).toEqual([endpoint, SOLVER]);
+  });
+});

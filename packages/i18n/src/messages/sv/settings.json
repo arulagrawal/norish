@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Sidrenderare",
-      "description": "Webbläsare som läser sidor som en vanlig hämtning inte klarar. Obscura provas först, sedan Chromium-webbläsaren och sist lösaren.",
+      "description": "Webbläsare som laddar sidor när den direkta begäran misslyckas.",
       "obscura": "Obscura",
       "obscuraDescription": "Den headless-webbläsare som ingår i Norish.",
       "obscuraEndpoint": "Obscura-adress",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium-webbläsare",
       "chromiumDescription": "Valfri Chromium med en CDP-adress.",
       "chromiumEndpoint": "Chromium-adress",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "En Firefox-baserad webbläsare för offentliga webbsidor.",
+      "camoufoxEndpoint": "Camoufox-slutpunkt",
       "solver": "FlareSolverr eller Byparr",
       "solverDescription": "Provas när webbläsarna misslyckas. Den får aldrig autentiseringstoken för webbplatser.",
       "solverEndpoint": "Lösarens adress",

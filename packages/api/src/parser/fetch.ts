@@ -5,7 +5,7 @@ import type { SiteAuthTokenDecryptedDto } from "@norish/shared/contracts/dto/sit
 import { getBrowser } from "@norish/api/parser/browser-connections";
 import { getPageRenderersConfig } from "@norish/shared-server/config/server-config-loader";
 import { parserLogger as log } from "@norish/shared-server/logger";
-import { byAddress, solve } from "@norish/shared-server/page-renderers";
+import { byAddress, requestRenderedPage, solve } from "@norish/shared-server/page-renderers";
 import {
   addressesOf,
   guardedFetch,
@@ -346,6 +346,21 @@ export async function renderPage(
     status = rendered.status ?? status;
   }
 
+  if (
+    renderers.camoufox?.enabled &&
+    renderers.camoufox.endpoint &&
+    !(await isRefused("Camoufox"))
+  ) {
+    const camoufox = await renderInCamoufox(
+      targetUrl,
+      renderers.camoufox.endpoint,
+      renderers.navigationTimeoutMs
+    );
+
+    if (isReadable(camoufox)) return answered("camoufox", targetUrl, camoufox);
+    status = camoufox.status ?? status;
+  }
+
   if (renderers.solver.enabled && renderers.solver.endpoint) {
     // A solver cannot keep tokens to their site, so it never gets them.
     if (tokens?.length) {
@@ -371,13 +386,30 @@ export async function renderPage(
 }
 
 function answered(
-  renderer: BrowserRenderer | "solver",
+  renderer: BrowserRenderer | "camoufox" | "solver",
   url: string,
   page: RenderedPage
 ): RenderedPage {
   log.info({ url, renderer }, "A Page Renderer read the page");
 
   return page;
+}
+
+/** The Camoufox service reads in its own browser context without site credentials. */
+async function renderInCamoufox(
+  targetUrl: string,
+  endpoint: string,
+  maxTimeout: number
+): Promise<RenderedPage> {
+  try {
+    const page = await requestRenderedPage(targetUrl, endpoint, maxTimeout);
+
+    return { html: page.response, status: page.status ?? null };
+  } catch (error) {
+    log.warn({ err: error, url: targetUrl }, "Camoufox could not render the page");
+
+    return { html: "", status: null };
+  }
 }
 
 /** Ask a FlareSolverr-compatible solver for the page, read once. */

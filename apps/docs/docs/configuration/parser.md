@@ -21,23 +21,24 @@ Open **Page renderers** in admin settings.
    Set the same `OBSCURA_CDP_TOKEN` in Norish and Obscura. Generate a token with
    `openssl rand -hex 32`.
 2. **Chromium browser** takes a CDP endpoint. See [Chromium browser](#chromium-browser).
-3. **FlareSolverr or Byparr** comes last. Enable one of the services in the
+3. **Camoufox** is an optional Firefox-based renderer. See [Camoufox](#camoufox).
+4. **FlareSolverr or Byparr** comes last. Enable one of the services in the
    example Compose file and set the endpoint to `http://flaresolverr:8191/v1`
    or `http://byparr:8191/v1`.
 
-Use **Test** to check the Chromium or solver endpoint. Raise the renderer
+Use **Test** to check the Chromium, Camoufox or solver endpoint. Raise the renderer
 timeout if slow pages time out. Imports use only the direct fetch when you
 turn off all renderers.
 
 Use Obscura or Chromium for pages that need
 [site authentication](./site-authentication.md). Norish sends tokens to the
-browser only for their site. Solvers receive no tokens.
+browser only for their site. Camoufox and the solvers receive no tokens.
 
 Keep these services on a private network. Anyone who can reach their endpoints
 can control the browser or use the solver.
 
 Leave **Allow private addresses** off unless you need to import from a site on
-your own network. Obscura always blocks private addresses. When you enable
+your own network. Obscura and the bundled Camoufox service always block private addresses. When you enable
 the setting, Norish can use direct fetch, Chromium or the solver for those sites.
 
 ### Chromium browser
@@ -45,6 +46,18 @@ the setting, Norish can use direct fetch, Chromium or the solver for those sites
 The example Compose file includes an optional Chromium service at
 `http://chromium:9222`. It requires amd64 and `shm_size: 1gb`. You can also
 use a hosted Chromium CDP endpoint. Norish omits query-string tokens from logs.
+
+### Camoufox
+
+1. Uncomment the `camoufox` service in the example Compose file and run
+   `docker compose up -d camoufox`. The service runs on amd64 and arm64.
+2. In **Settings → Admin → Page renderers**, turn on **Camoufox**.
+3. Use `http://camoufox:8191/v1` as the endpoint. Select **Test**, then **Save**.
+
+Norish uses Camoufox when its earlier renderers cannot read a page, including
+during grocery store lookups and URL recipe imports.
+
+![Camoufox tested in the Page renderers card](/img/screenshots/admin-camoufox.png)
 
 ## Settings
 
@@ -56,6 +69,7 @@ make changes in admin settings.
 | `OBSCURA_ENDPOINT`          | Obscura CDP endpoint. Empty turns Obscura off                 | `ws://obscura:9222` |
 | `OBSCURA_CDP_TOKEN`         | Token for Obscura, the same value as on the `obscura` service | (empty)             |
 | `CHROMIUM_BROWSER_ENDPOINT` | Chromium browser CDP endpoint. Setting it turns it on         | (empty)             |
+| `CAMOUFOX_ENDPOINT`         | Camoufox HTTP `/v1` endpoint. Setting it turns it on          | (empty)             |
 | `PAGE_SOLVER_ENABLED`       | Try FlareSolverr or Byparr after the browsers                 | `false`             |
 | `PAGE_SOLVER_ENDPOINT`      | The solver's `/v1` endpoint                                   | (empty)             |
 | `ALLOW_PRIVATE_ADDRESSES`   | Let imports reach private addresses                           | `false`             |
