@@ -1,5 +1,5 @@
 {
-  "id": "c9d219dd-987c-43c1-804e-df80f03ead25",
+  "id": "0d1d605d-1fcc-4c87-a12e-0b212035f5af",
   "prevId": "01316cd8-c542-4367-a5f1-e74adea9ab2e",
   "version": "7",
   "dialect": "postgresql",
@@ -2249,12 +2249,6 @@
         },
         "dish_color": {
           "name": "dish_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "youtube_video_id": {
-          "name": "youtube_video_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -5286,6 +5280,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "token_enc": {
+          "name": "token_enc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "expires_at": {
           "name": "expires_at",
