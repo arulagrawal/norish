@@ -70,6 +70,8 @@ jobs:
           context: .
           file: ./docker/Dockerfile
           platforms: linux/${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
           outputs: ${{ steps.meta.outputs.outputs }}
           cache-from: ${{ steps.meta.outputs.cache-from }}
           cache-to: ${{ steps.meta.outputs.cache-to }}
@@ -186,6 +188,8 @@ jobs:
           context: ./docker/camoufox
           file: ./docker/camoufox/Dockerfile
           platforms: linux/${{ matrix.arch }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
           build-args: ${{ env.BUILD_ARGS }}
           secrets: |
             github_token=${{ secrets.GITHUB_TOKEN }}
