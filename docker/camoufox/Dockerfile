@@ -13,7 +13,9 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home renderer
 
-RUN camoufox fetch "official/stable/${CAMOUFOX_BROWSER}" \
+RUN --mount=type=secret,id=github_token,required=false \
+    GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)" \
+    camoufox fetch "official/stable/${CAMOUFOX_BROWSER}" \
     && chown -R renderer:renderer "$XDG_CACHE_HOME" \
     && chmod -R a+rX /usr/local/lib/python3.14/site-packages/fpgen/data
 

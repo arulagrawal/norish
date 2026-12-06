@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   quality:
+    if: ${{ github.repository == 'norish-recipes/norish' }}
     name: Quality
     uses: ./.github/workflows/_node-ci.yml
     secrets: inherit

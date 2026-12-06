@@ -51,6 +51,7 @@ concurrency:
 
 jobs:
   plan:
+    if: ${{ github.event_name == 'pull_request' || github.repository == 'norish-recipes/norish' }}
     name: Read pins
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -192,6 +193,8 @@ jobs:
           file: ./docker/${{ matrix.browser }}/Dockerfile
           platforms: linux/${{ matrix.arch }}
           build-args: ${{ env.BUILD_ARGS }}
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
           outputs: ${{ steps.mode.outputs.outputs }}
 
       # buildx cannot hand digests between jobs directly, so each becomes an

@@ -1,0 +1,261 @@
+name: Publish GHCR Images
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: publish-ghcr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  norish-build:
+    name: Norish linux/${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo docker system prune -af
+          df -h
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve image names
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          owner="${OWNER,,}"
+          image="ghcr.io/${owner}/norish"
+          cache="ghcr.io/${owner}/norish-buildcache:${ARCH}"
+          {
+            echo "image=${image}"
+            echo "outputs=type=image,name=${image},push-by-digest=true,name-canonical=true,push=true"
+            echo "cache-from=type=registry,ref=${cache}"
+            echo "cache-to=type=registry,ref=${cache},mode=max,image-manifest=true,oci-mediatypes=true"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build and push digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./docker/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          outputs: ${{ steps.meta.outputs.outputs }}
+          cache-from: ${{ steps.meta.outputs.cache-from }}
+          cache-to: ${{ steps.meta.outputs.cache-to }}
+
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/digests
+          touch "/tmp/digests/${DIGEST#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: ghcr-norish-digest-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  norish-manifest:
+    name: Norish manifest
+    needs: norish-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: ghcr-norish-digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create and inspect manifests
+        working-directory: /tmp/digests
+        env:
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          image="ghcr.io/${OWNER,,}/norish"
+          short_sha="${SHA:0:7}"
+          refs=()
+          for digest in *; do refs+=("${image}@sha256:${digest}"); done
+          if [ ${#refs[@]} -eq 0 ]; then
+            echo "No digests were produced by the Norish build jobs." >&2
+            exit 1
+          fi
+
+          docker buildx imagetools create \
+            --tag "${image}:latest" \
+            --tag "${image}:sha-${short_sha}" \
+            "${refs[@]}"
+
+          docker buildx imagetools inspect "${image}:latest"
+
+  camoufox-build:
+    name: Camoufox linux/${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Read camoufox pin.env
+        run: |
+          set -euo pipefail
+          pin="docker/camoufox/pin.env"
+          {
+            echo "BUILD_ARGS<<EOF"
+            grep -E '^[A-Z][A-Z0-9_]*=' "$pin" | grep -Ev '^[A-Z]+_IMAGE(_TAG)?='
+            echo "EOF"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve image name
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${OWNER,,}/camoufox"
+          echo "outputs=type=image,name=${image},push-by-digest=true,name-canonical=true,push=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: ./docker/camoufox
+          file: ./docker/camoufox/Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: ${{ env.BUILD_ARGS }}
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
+          outputs: ${{ steps.meta.outputs.outputs }}
+
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/digests
+          touch "/tmp/digests/${DIGEST#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: ghcr-camoufox-digest-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  camoufox-manifest:
+    name: Camoufox manifest
+    needs: camoufox-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download digests
+        uses: actions/download-artifact@v8
+        with:
+          path: /tmp/digests
+          pattern: ghcr-camoufox-digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create and inspect manifests
+        env:
+          OWNER: ${{ github.repository_owner }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+
+          image="ghcr.io/${OWNER,,}/camoufox"
+          pin_tag="$(sed -n 's/^CAMOUFOX_IMAGE_TAG=//p' docker/camoufox/pin.env)"
+          short_sha="${SHA:0:7}"
+
+          refs=()
+          for digest in /tmp/digests/*; do refs+=("${image}@sha256:$(basename "$digest")"); done
+          if [ ${#refs[@]} -eq 0 ]; then
+            echo "No digests were produced by the Camoufox build jobs." >&2
+            exit 1
+          fi
+
+          docker buildx imagetools create \
+            --tag "${image}:latest" \
+            --tag "${image}:${pin_tag}" \
+            --tag "${image}:sha-${short_sha}" \
+            "${refs[@]}"
+
+          docker buildx imagetools inspect "${image}:latest"
