@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Renderizadores de páginas",
-      "description": "Navegadores que leen páginas que una petición simple no puede leer. Primero Obscura, luego el navegador Chromium y después el solucionador.",
+      "description": "Navegadores que cargan páginas cuando falla la solicitud directa.",
       "obscura": "Obscura",
       "obscuraDescription": "El navegador headless incluido con Norish.",
       "obscuraEndpoint": "Endpoint de Obscura",
@@ -1064,6 +1064,9 @@
       "chromium": "Navegador Chromium",
       "chromiumDescription": "Cualquier Chromium con un endpoint CDP.",
       "chromiumEndpoint": "Endpoint de Chromium",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Un navegador basado en Firefox para páginas web públicas.",
+      "camoufoxEndpoint": "Punto de conexión de Camoufox",
       "solver": "FlareSolverr o Byparr",
       "solverDescription": "Se prueba cuando los navegadores fallan. Nunca recibe tokens de autenticación de sitio.",
       "solverEndpoint": "Endpoint del solucionador",

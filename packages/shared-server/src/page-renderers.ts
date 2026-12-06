@@ -37,7 +37,10 @@ export async function byAddress(endpoint: string): Promise<string> {
 
 const SolverReplySchema = z.object({
   status: z.literal("ok"),
-  solution: z.object({ response: z.string() }),
+  solution: z.object({
+    response: z.string(),
+    status: z.number().int().nullable().optional().catch(undefined),
+  }),
 });
 
 /**
@@ -49,6 +52,11 @@ export async function solve(
   endpoint: string,
   maxTimeout: number
 ): Promise<string> {
+  return (await requestRenderedPage(targetUrl, endpoint, maxTimeout)).response;
+}
+
+/** Camoufox reports the browser's navigation status alongside the HTML. */
+export async function requestRenderedPage(targetUrl: string, endpoint: string, maxTimeout: number) {
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -61,7 +69,7 @@ export async function solve(
 
   if (!reply.success) throw new Error(`The solver answered ${response.status} without a page`);
 
-  return reply.data.solution.response;
+  return reply.data.solution;
 }
 
 /** A page any solver reads, so its test shows it reads pages and not only that it answers. */
@@ -72,13 +80,24 @@ const TEST_PAGE = "https://example.com";
  * reads a page. The reason a test fails is the error's first line, without a query string.
  */
 export async function testPageRenderer(
-  renderer: "chromium" | "solver",
+  renderer: "chromium" | "camoufox" | "solver",
   endpoint: string
 ): Promise<{ success: boolean; error?: string }> {
   const { navigationTimeoutMs } = await getPageRenderersConfig();
 
   try {
-    if (renderer === "solver") {
+    if (renderer === "camoufox") {
+      const address = URL.parse(endpoint);
+
+      if (!address || !/^https?:$/.test(address.protocol)) {
+        throw new Error("Camoufox requires an HTTP or HTTPS endpoint");
+      }
+      const page = await requestRenderedPage(TEST_PAGE, endpoint, navigationTimeoutMs);
+
+      if (!page.response || page.status !== 200) {
+        throw new Error("Camoufox could not read the test page");
+      }
+    } else if (renderer === "solver") {
       await solve(TEST_PAGE, endpoint, navigationTimeoutMs);
     } else {
       // Loaded on use: playwright-core costs tens of MB a server that never renders would carry.

@@ -224,7 +224,11 @@ const ServerConfigFields = z.object({
   OBSCURA_CDP_TOKEN: z.string().optional(),
   // Any Chromium's CDP endpoint, tried after Obscura. Set, it seeds the Chromium browser switched on.
   CHROMIUM_BROWSER_ENDPOINT: z.string().optional(),
-  // A FlareSolverr-compatible solver's /v1 endpoint, tried after Obscura.
+  // The Camoufox renderer's /v1 endpoint, tried after Chromium.
+  CAMOUFOX_ENDPOINT: z
+    .union([z.url({ protocol: /^https?$/ }), z.literal("").transform(() => undefined)])
+    .optional(),
+  // A FlareSolverr-compatible solver's /v1 endpoint, tried after the browsers.
   PAGE_SOLVER_ENABLED: envFlag.default(false),
   PAGE_SOLVER_ENDPOINT: z.string().optional(),
   ALLOW_PRIVATE_ADDRESSES: envFlag.default(false),

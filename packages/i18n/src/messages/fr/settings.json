@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Moteurs de rendu de pages",
-      "description": "Navigateurs qui lisent les pages qu'une simple requête ne peut pas lire. Obscura d'abord, puis le navigateur Chromium, puis le solveur.",
+      "description": "Navigateurs qui chargent les pages en cas d’échec de la requête directe.",
       "obscura": "Obscura",
       "obscuraDescription": "Le navigateur headless fourni avec Norish.",
       "obscuraEndpoint": "Point de terminaison Obscura",
@@ -1064,6 +1064,9 @@
       "chromium": "Navigateur Chromium",
       "chromiumDescription": "N'importe quel Chromium avec un point de terminaison CDP.",
       "chromiumEndpoint": "Point de terminaison Chromium",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Un navigateur basé sur Firefox pour les pages web publiques.",
+      "camoufoxEndpoint": "Point de terminaison Camoufox",
       "solver": "FlareSolverr ou Byparr",
       "solverDescription": "Essayé quand les navigateurs échouent. Il ne reçoit jamais de jetons d'authentification de site.",
       "solverEndpoint": "Point de terminaison du solveur",

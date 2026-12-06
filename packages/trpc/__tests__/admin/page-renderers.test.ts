@@ -94,6 +94,14 @@ describe("updatePageRenderers", () => {
     expect((await save({ cdpToken: "" })).dropped).toContain("cdpToken");
   });
 
+  it("requires an HTTP endpoint for Camoufox", async () => {
+    const camoufox = { enabled: true, endpoint: "ws://camoufox:8191" };
+
+    await expect(createCaller().updatePageRenderers({ ...STORED, camoufox })).rejects.toThrow(
+      /Invalid URL/
+    );
+  });
+
   it.each(["••••••••", undefined])(
     "drops the stored token when the endpoint changes without a new one (%s)",
     async (cdpToken) => {
@@ -132,6 +140,7 @@ describe("updatePageRenderers", () => {
 
   it.each([
     ["Chromium browser", { chromium: { enabled: true, endpoint: " " } }],
+    ["Camoufox", { camoufox: { enabled: true } }],
     ["solver", { solver: { enabled: true } }],
   ])("refuses a %s switched on without an endpoint", async (_renderer, change) => {
     await expect(createCaller().updatePageRenderers({ ...STORED, ...change })).rejects.toThrow(

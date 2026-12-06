@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Renderery stron",
-      "description": "Przeglądarki, które czytają strony, których zwykłe pobranie nie odczyta. Najpierw Obscura, potem przeglądarka Chromium, a na końcu solver.",
+      "description": "Przeglądarki, które wczytują strony, gdy bezpośrednie żądanie się nie powiedzie.",
       "obscura": "Obscura",
       "obscuraDescription": "Przeglądarka headless dostarczana z Norish.",
       "obscuraEndpoint": "Endpoint Obscura",
@@ -1064,6 +1064,9 @@
       "chromium": "Przeglądarka Chromium",
       "chromiumDescription": "Dowolny Chromium z endpointem CDP.",
       "chromiumEndpoint": "Endpoint Chromium",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Przeglądarka oparta na Firefoxie do publicznych stron internetowych.",
+      "camoufoxEndpoint": "Punkt końcowy Camoufox",
       "solver": "FlareSolverr lub Byparr",
       "solverDescription": "Używany, gdy przeglądarki zawiodą. Nigdy nie otrzymuje tokenów uwierzytelniania witryn.",
       "solverEndpoint": "Endpoint solvera",

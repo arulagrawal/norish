@@ -14,6 +14,7 @@ on:
         options:
           - obscura
           - chromium
+          - camoufox
       allow-overwrite:
         description: >-
           Republish even if the tag already exists. Off by default because the
@@ -30,13 +31,15 @@ on:
     paths:
       - "docker/obscura/**"
       - "docker/chromium/**"
+      - "docker/camoufox/**"
       - ".github/workflows/browser-images.yml"
-  # Build-only validation. A PR that edits an image build assembles both images
+  # Build-only validation. A PR that edits an image build assembles the images
   # before merge; nothing is pushed.
   pull_request:
     paths:
       - "docker/obscura/**"
       - "docker/chromium/**"
+      - "docker/camoufox/**"
       - ".github/workflows/browser-images.yml"
 
 permissions:
@@ -84,7 +87,7 @@ jobs:
           builds=()
           publish=()
           promote=()
-          for browser in obscura chromium; do
+          for browser in obscura chromium camoufox; do
             if [ -n "$ONLY" ] && [ "$browser" != "$ONLY" ]; then continue; fi
             build=false
             if [ "$EVENT" = "pull_request" ]; then

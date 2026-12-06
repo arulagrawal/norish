@@ -29,6 +29,8 @@ const OBSCURA_PLACEHOLDER = "ws://obscura:9222";
 // eslint-disable-next-line sonarjs/no-clear-text-protocols -- default for the commented-out service
 const CHROMIUM_DEFAULT = "http://chromium:9222";
 // eslint-disable-next-line sonarjs/no-clear-text-protocols -- default for the commented-out service
+const CAMOUFOX_DEFAULT = "http://camoufox:8191/v1";
+// eslint-disable-next-line sonarjs/no-clear-text-protocols -- default for the commented-out service
 const SOLVER_DEFAULT = "http://flaresolverr:8191/v1";
 
 /** The form's copy of the setting: every field a string or switch, the token as typed. */
@@ -40,6 +42,8 @@ function formFrom(config: PageRenderersConfig | null | undefined) {
     cdpTokenCleared: false,
     chromiumEnabled: config?.chromium.enabled ?? false,
     chromiumEndpoint: config?.chromium.endpoint ?? "",
+    camoufoxEnabled: config?.camoufox?.enabled ?? false,
+    camoufoxEndpoint: config?.camoufox?.endpoint ?? "",
     solverEnabled: config?.solver.enabled ?? false,
     solverEndpoint: config?.solver.endpoint ?? "",
     allowPrivateAddresses: config?.allowPrivateAddresses ?? false,
@@ -47,7 +51,7 @@ function formFrom(config: PageRenderersConfig | null | undefined) {
   };
 }
 
-/** Obscura, a Chromium browser and a FlareSolverr-compatible solver, tried in that order (ADR-0019). */
+/** Page Renderers in the order Norish tries them (ADR-0019). */
 export default function PageRenderersCard() {
   const t = useTranslations("settings.admin.pageRenderers");
   const tActions = useTranslations("common.actions");
@@ -84,6 +88,10 @@ export default function PageRenderersCard() {
         cdpToken: form.cdpToken || (form.cdpTokenCleared ? "" : undefined),
       },
       chromium: { enabled: form.chromiumEnabled, endpoint: form.chromiumEndpoint.trim() },
+      camoufox: {
+        enabled: form.camoufoxEnabled,
+        endpoint: form.camoufoxEndpoint.trim() || undefined,
+      },
       solver: {
         enabled: form.solverEnabled,
         endpoint: form.solverEndpoint.trim() || undefined,
@@ -168,6 +176,17 @@ export default function PageRenderersCard() {
       <Separator />
 
       <TestedRenderer
+        defaultEndpoint={CAMOUFOX_DEFAULT}
+        enabled={form.camoufoxEnabled}
+        endpoint={form.camoufoxEndpoint}
+        renderer="camoufox"
+        onEnabledChange={set("camoufoxEnabled")}
+        onEndpointChange={set("camoufoxEndpoint")}
+      />
+
+      <Separator />
+
+      <TestedRenderer
         defaultEndpoint={SOLVER_DEFAULT}
         enabled={form.solverEnabled}
         endpoint={form.solverEndpoint}
@@ -209,7 +228,7 @@ export default function PageRenderersCard() {
 }
 
 /**
- * The Chromium browser or the solver: its switch, its endpoint and a Test button. Switching it
+ * A renderer’s switch, endpoint and Test button. Switching it
  * on fills in the compose service's endpoint when there is none, and tests it.
  */
 function TestedRenderer({
@@ -220,7 +239,7 @@ function TestedRenderer({
   onEnabledChange,
   onEndpointChange,
 }: {
-  renderer: "chromium" | "solver";
+  renderer: "chromium" | "camoufox" | "solver";
   defaultEndpoint: string;
   enabled: boolean;
   endpoint: string;

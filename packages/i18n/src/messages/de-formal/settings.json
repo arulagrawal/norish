@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Seiten-Renderer",
-      "description": "Browser, die Seiten lesen, die ein einfacher Abruf nicht lesen kann. Zuerst Obscura, dann der Chromium-Browser, dann der Solver.",
+      "description": "Browser, die Seiten laden, wenn die direkte Anfrage fehlschlägt.",
       "obscura": "Obscura",
       "obscuraDescription": "Der Headless-Browser, der mit Norish ausgeliefert wird.",
       "obscuraEndpoint": "Obscura-Endpunkt",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium-Browser",
       "chromiumDescription": "Jedes Chromium mit einem CDP-Endpunkt.",
       "chromiumEndpoint": "Chromium-Endpunkt",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Ein Firefox-basierter Browser für öffentliche Webseiten.",
+      "camoufoxEndpoint": "Camoufox-Endpunkt",
       "solver": "FlareSolverr oder Byparr",
       "solverDescription": "Wird versucht, wenn die Browser scheitern. Er erhält nie Website-Authentifizierungstokens.",
       "solverEndpoint": "Solver-Endpunkt",

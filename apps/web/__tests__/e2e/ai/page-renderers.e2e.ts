@@ -2,6 +2,7 @@
  * Page Renderers (ADR-0019): the card's saves, its CDP token never shown and kept to its endpoint,
  * and the runner's own Chromium reading past a bot check, a header token kept to its site.
  */
+import { createServer } from "node:http";
 import type { Browser, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
@@ -98,6 +99,49 @@ test.describe("the Page Renderers card", () => {
       enabled: true,
       endpoint: CHROMIUM_ENDPOINT,
     });
+  });
+
+  test("an administrator tests and saves Camoufox", async ({ aiStack, page }) => {
+    const port = await freeHostPort();
+    const endpoint = `http://127.0.0.1:${port}/v1`;
+    const renderer = createServer((request, response) => {
+      request.resume();
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          status: "ok",
+          solution: { status: 200, response: "<html><title>Example Domain</title></html>" },
+        })
+      );
+    });
+
+    await new Promise<void>((resolve) => renderer.listen(port, "127.0.0.1", resolve));
+
+    try {
+      const card = cardOf(page);
+      const camoufoxSwitch = card.getByRole("switch", { name: "Camoufox", exact: true });
+
+      await expect(camoufoxSwitch).not.toBeChecked();
+      await submitMutation(page, "admin.testPageRenderer", () => camoufoxSwitch.press("Space"));
+      const input = card.getByLabel("Camoufox endpoint");
+
+      // eslint-disable-next-line sonarjs/no-clear-text-protocols -- the Compose service uses the private network
+      await expect(input).toHaveValue("http://camoufox:8191/v1");
+      await input.fill(endpoint);
+      await card.getByRole("button", { name: "Test", exact: true }).click();
+      await expect(card.getByText("Connection successful")).toBeVisible();
+      await saveCard(page);
+
+      await page.reload();
+      await card.scrollIntoViewIfNeeded();
+      await expect(camoufoxSwitch).toBeChecked();
+      await expect(input).toHaveValue(endpoint);
+      expect((await readSetting(aiStack)).camoufox).toEqual({ enabled: true, endpoint });
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        renderer.close((error) => (error ? reject(error) : resolve()))
+      );
+    }
   });
 
   test("a new Obscura endpoint saved without a token drops the stored one", async ({

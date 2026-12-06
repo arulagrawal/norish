@@ -26,6 +26,7 @@ const updatePageRenderers = adminProcedure
         userId: ctx.user.id,
         obscura: input.obscura.enabled,
         chromium: input.chromium.enabled,
+        camoufox: input.camoufox?.enabled ?? false,
         solver: input.solver.enabled,
       },
       "Updating Page Renderers"
@@ -42,9 +43,14 @@ const updatePageRenderers = adminProcedure
     return { success: true };
   });
 
-/** Test the Chromium browser or the solver at an endpoint, saved or not. */
+/** Test a renderer at the supplied endpoint without saving it. */
 const testPageRenderer = adminProcedure
-  .input(z.object({ renderer: z.enum(["chromium", "solver"]), endpoint: z.string().trim().min(1) }))
+  .input(
+    z.object({
+      renderer: z.enum(["chromium", "camoufox", "solver"]),
+      endpoint: z.string().trim().min(1),
+    })
+  )
   .mutation(async ({ input, ctx }) => {
     log.info({ userId: ctx.user.id, renderer: input.renderer }, "Testing a Page Renderer");
 

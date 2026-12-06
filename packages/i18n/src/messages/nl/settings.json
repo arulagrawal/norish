@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "Paginarenderers",
-      "description": "Browsers die pagina's lezen die een gewone fetch niet kan lezen. Eerst Obscura, dan de Chromium-browser, dan de solver.",
+      "description": "Browsers die pagina’s laden als het directe verzoek mislukt.",
       "obscura": "Obscura",
       "obscuraDescription": "De headless browser die met Norish wordt meegeleverd.",
       "obscuraEndpoint": "Obscura-endpoint",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium-browser",
       "chromiumDescription": "Elke Chromium met een CDP-endpoint.",
       "chromiumEndpoint": "Chromium-endpoint",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "Een browser op basis van Firefox voor openbare webpagina’s.",
+      "camoufoxEndpoint": "Camoufox-eindpunt",
       "solver": "FlareSolverr of Byparr",
       "solverDescription": "Wordt geprobeerd als de browsers falen. Krijgt nooit site-authenticatietokens.",
       "solverEndpoint": "Solver-endpoint",

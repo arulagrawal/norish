@@ -1055,7 +1055,7 @@
     },
     "pageRenderers": {
       "title": "페이지 렌더러",
-      "description": "일반 요청으로 읽을 수 없는 페이지를 읽는 브라우저입니다. Obscura, Chromium 브라우저, 솔버 순서로 시도합니다.",
+      "description": "직접 요청에 실패한 페이지를 불러오는 브라우저입니다.",
       "obscura": "Obscura",
       "obscuraDescription": "Norish와 함께 제공되는 헤드리스 브라우저입니다.",
       "obscuraEndpoint": "Obscura 엔드포인트",
@@ -1064,6 +1064,9 @@
       "chromium": "Chromium 브라우저",
       "chromiumDescription": "CDP 엔드포인트가 있는 모든 Chromium입니다.",
       "chromiumEndpoint": "Chromium 엔드포인트",
+      "camoufox": "Camoufox",
+      "camoufoxDescription": "공개 웹 페이지용 Firefox 기반 브라우저입니다.",
+      "camoufoxEndpoint": "Camoufox 엔드포인트",
       "solver": "FlareSolverr 또는 Byparr",
       "solverDescription": "브라우저가 실패하면 시도합니다. 사이트 인증 토큰은 절대 받지 않습니다.",
       "solverEndpoint": "솔버 엔드포인트",
